@@ -8,12 +8,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY requirements-hf.txt .
+RUN pip install --no-cache-dir -r requirements-hf.txt
 
 COPY app ./app
 COPY models ./models
 
-EXPOSE 8000
+# Hugging Face Spaces root user allow nahi karta - UID 1000 use karna zaroori hai
+RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app
+USER appuser
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# HF Spaces default port 7860 expect karta hai
+EXPOSE 7860
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "7860"]
